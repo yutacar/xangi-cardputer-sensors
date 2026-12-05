@@ -9,11 +9,18 @@ description: >-
 
 CardputerZero 上の `cpz-sensor` CLI を SSH 経由で呼び出し、センサー値の取得と未知センサーの自動ドライバ登録を行います。
 
-## 接続設定（コマンド先頭で毎回読み込み）
+## 接続設定（複数台 CardputerZero・IP 自動追従対応）
+
+母艦ブリッジが `~/.config/xangi-cpz-devices.json`（全端末一覧）と `~/.config/xangi-cpz-sensor.env`（直近で話しかけた端末の最新 IP）を自動更新します。
 
 ```bash
+# 通常（直近の端末を使用）
 source ~/.config/xangi-cpz-sensor.env 2>/dev/null || true
-# 以降 ssh -o ConnectTimeout=5 -o BatchMode=yes "$CPZ_SSH_TARGET" "..." で実行
+
+# 複数台から特定端末を選ぶ／全台確認する場合
+cat ~/.config/xangi-cpz-devices.json 2>/dev/null || true
+
+# 以降 ssh -o ConnectTimeout=5 -o BatchMode=yes -o StrictHostKeyChecking=accept-new "$CPZ_SSH_TARGET" "..." で実行
 ```
 
 ## モード 1：通常読み取り（登録済み・内蔵センサー）
