@@ -359,10 +359,19 @@ def classify_i2c_addresses(
 
 
 def cmd_probe_i2c() -> dict[str, Any]:
-    """I2C バスを安全にスキャンし、保護・登録済み・未知アドレスへ分類して返す。"""
+    """I2C バスを安全にスキャンし、外部 I2C 機器が無ければ grove_fun=0 へ戻して内蔵バスを保護する。"""
     addrs = scan_i2c_bus()
     drivers = list_installed_drivers()
     classified = classify_i2c_addresses(addrs, drivers)
+
+    # 外部 I2C 機器（保護アドレス以外）が 1 つも見つからない場合、非 I2C センサーによる
+    # 内蔵 i2c-1 バス（RTC / マイク ES8389 / キーボード）のロックを防ぐため自動で grove_fun=0 へ戻す
+    has_external_i2c = bool(classified["unknown_addresses"] or classified["registered_addresses"])
+    restored_to_0 = False
+    if not has_external_i2c:
+        set_grove_fun(0)
+        restored_to_0 = True
+
     iio_devices: dict[str, str] = {}
     for dev in sorted(glob.glob("/sys/bus/iio/devices/iio:device*")):
         name = read_text_file(os.path.join(dev, "name"))
@@ -372,11 +381,16 @@ def cmd_probe_i2c() -> dict[str, Any]:
         "i2c_bus": DEFAULT_I2C_BUS,
         "grove_5v_out": read_text_file("/sys/class/leds/grove_5v_out/brightness"),
         "ext_5v_out": read_text_file("/sys/class/leds/ext_5v_out/brightness"),
+        "grove_fun_restored_to_0": restored_to_0,
         "all_addresses": [f"0x{a:02x}" for a in addrs],
         **classified,
         "installed_drivers": [d["name"] for d in drivers if d["valid"]],
         "internal_iio": iio_devices,
-        "note": "一部のセンサー（DHT12 等）は直前のスキャンから約 2 秒空けて読むと安定します。",
+        "note": (
+            "外部 I2C 機器が未検出のため内蔵 i2c-1 バス保護で grove_fun=0 へ戻しました。"
+            if restored_to_0
+            else "一部のセンサー（DHT12 等）は直前のスキャンから約 2 秒空けて読むと安定します。"
+        ),
     }
 
 

@@ -6,6 +6,7 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from src.cpz_sensor import (
     classify_i2c_addresses,
@@ -13,6 +14,7 @@ from src.cpz_sensor import (
     cmd_driver_install,
     cmd_driver_remove,
     cmd_gpio_out,
+    cmd_probe_i2c,
     compute_tilt_angles,
     list_installed_drivers,
     validate_driver_source,
@@ -163,6 +165,21 @@ def read(bus_path: str = "/dev/i2c-1") -> dict:
         ok2, errs2, _ = validate_driver_source(bad_bus)
         self.assertFalse(ok2)
         self.assertTrue(any("bus" in e for e in errs2))
+
+    def test_probe_i2c_restores_grove_fun_zero_when_no_external_i2c(self) -> None:
+        with patch("src.cpz_sensor.scan_i2c_bus", return_value=[0x43]), patch(
+            "src.cpz_sensor.list_installed_drivers", return_value=[]
+        ), patch("src.cpz_sensor.set_grove_fun") as mock_set_fun:
+            res = cmd_probe_i2c()
+            self.assertTrue(res["grove_fun_restored_to_0"])
+            mock_set_fun.assert_called_once_with(0)
+
+        with patch("src.cpz_sensor.scan_i2c_bus", return_value=[0x43, 0x76]), patch(
+            "src.cpz_sensor.list_installed_drivers", return_value=[]
+        ), patch("src.cpz_sensor.set_grove_fun") as mock_set_fun:
+            res = cmd_probe_i2c()
+            self.assertFalse(res["grove_fun_restored_to_0"])
+            mock_set_fun.assert_not_called()
 
 
 if __name__ == "__main__":

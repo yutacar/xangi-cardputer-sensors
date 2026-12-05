@@ -36,6 +36,7 @@ ssh -o ConnectTimeout=5 -o BatchMode=yes "$CPZ_SSH_TARGET" "cpz-sensor probe i2c
 ```
 - `grove_5v_out` / `ext_5v_out` が `0` の場合は、本体の `Settings > ExtPort` で 5V 給電を ON にするよう案内する。
 - `unknown_addresses` に新規 I2C アドレスがあれば I2C センサー。
+- 外部 I2C 機器が未検出の場合は内蔵 `i2c-1`（RTC・マイク・キーボード）保護のため CLI が自動で `grove_fun=0` へ戻す。非 I2C（黒コネクタ・直接制御タイプ）のセンサー接続時は `grove_fun=1` のまま放置しないこと。
 - I2C に新規アドレスがなければ、ユーザーに「コネクタの色（赤=I2C / 黒=アナログ・GPIO / 青=UART）」を確認しつつ、必要なら `cpz-sensor probe gpio --seconds 4` で変化を確認する（CardputerZero の Grove には ADC がないため、黒コネクタのアナログ単体直結は連続値不可であることを即説明して無駄な試行を止める）。
 
 ### Step 2: ユーザーへ 1 問だけ確認（HITL）
