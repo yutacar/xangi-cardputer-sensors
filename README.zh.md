@@ -47,6 +47,24 @@ ssh-copy-id pi@<cardputer-ip>
 - 「我接了一个新的 Chain 模块，检查一下并在点阵屏上显示笑脸」
 - 「告诉我当前的温度、湿度、气压和机身倾角」
 
+## 多设备（添加第 2 台及以上）与 IP 自动追踪
+
+配合 [`xangi-cardputer-zero`](https://github.com/yutacar/xangi-cardputer-zero) 与 [`xangi-cardputer-zero-plugin`](https://github.com/yutacar/xangi-cardputer-zero-plugin) 使用时，即使 DHCP 导致 IP 变化，主机也能自动识别并追踪多台 CardputerZero：
+
+1. **（可选）为第 2 台设备命名**：在第 2 台设备的 `xangi-cardputer-zero/.env` 中设置自定义 ID（省略时自动基于 `/etc/machine-id` 生成固定的 `cpz-<8hex>`）：
+   ```bash
+   CPZ_DEVICE_ID=cpz-living
+   CPZ_SSH_USER=pi
+   ```
+2. **向第 2 台设备部署 `cpz-sensor` 并一次性配置主机 SSH 密钥**：
+   ```bash
+   CPZ_TARGET=pi@<第2台设备IP> ./scripts/deploy.sh
+   # 在 xangi 主机上对第 2 台设备执行一次：
+   ssh-copy-id pi@<第2台设备IP>
+   ```
+3. **从第 2 台设备向 `xangi` 发送一次消息**：主机网桥会自动更新 `~/.config/xangi-cpz-devices.json`（所有设备的最新 IP）与 `~/.config/xangi-cpz-sensor.env`（最近活跃设备）。
+4. **指定设备或对比多台设备**：可直接对 `xangi` 说「读取 `cpz-living` 的温度」或「对比所有 CardputerZero 的传感器数据」。
+
 ## 测试
 
 ```bash

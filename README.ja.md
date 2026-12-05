@@ -47,6 +47,24 @@ ssh-copy-id pi@<cardputer-ip>
 - 「新しい Chain を繋いだので確認して、スマイルを表示して」
 - 「今の室温・湿度・気圧と本体の傾きを教えて」
 
+## 複数台（2 台目以降）の追加＆IP 自動追従
+
+[`xangi-cardputer-zero`](https://github.com/yutacar/xangi-cardputer-zero) と [`xangi-cardputer-zero-plugin`](https://github.com/yutacar/xangi-cardputer-zero-plugin) を組み合わせると、DHCP で IP が変わっても複数台の CardputerZero を自動で識別・追従できます。
+
+1. **（任意）2 台目の端末名を設定**: 2 台目の `xangi-cardputer-zero/.env` に任意の ID を指定（省略時は `/etc/machine-id` から固定の `cpz-<8hex>` を自動発行）
+   ```bash
+   CPZ_DEVICE_ID=cpz-living
+   CPZ_SSH_USER=pi
+   ```
+2. **2 台目へ `cpz-sensor` を配備＆母艦から SSH 鍵を 1 回登録**:
+   ```bash
+   CPZ_TARGET=pi@<2台目のIP> ./scripts/deploy.sh
+   # 母艦 xangi で 2 台目に対して 1 回だけ実行:
+   ssh-copy-id pi@<2台目のIP>
+   ```
+3. **2 台目から `xangi` へ 1 回話しかける**: 母艦ブリッジが自動で `~/.config/xangi-cpz-devices.json`（全端末の最新 IP 一覧）と `~/.config/xangi-cpz-sensor.env`（直近端末）を更新します。
+4. **端末を指定して操作**: 「`cpz-living` の温度を教えて」「全台のセンサーを比較して」のように複数台とやり取りできます。
+
 ## テスト
 
 ```bash

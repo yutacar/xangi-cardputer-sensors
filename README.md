@@ -47,6 +47,24 @@ ssh-copy-id pi@<cardputer-ip>
 - *"I connected a new Chain module, check it and draw a smile on the LED matrix."*
 - *"Read the current temperature, humidity, pressure, and board tilt."*
 
+## Multi-Device Setup & Automatic IP Tracking
+
+When using [`xangi-cardputer-zero`](https://github.com/yutacar/xangi-cardputer-zero) + [`xangi-cardputer-zero-plugin`](https://github.com/yutacar/xangi-cardputer-zero-plugin), multiple CardputerZero units are automatically tracked even if their DHCP IP addresses change:
+
+1. **(Optional) Name each device** in its `xangi-cardputer-zero/.env` (if omitted, a stable `cpz-<8hex>` ID is auto-generated from `/etc/machine-id`):
+   ```bash
+   CPZ_DEVICE_ID=cpz-living
+   CPZ_SSH_USER=pi
+   ```
+2. **Deploy `cpz-sensor` to the 2nd CardputerZero** and copy the host SSH key once:
+   ```bash
+   CPZ_TARGET=pi@<2nd-cardputer-ip> ./scripts/deploy.sh
+   # On the xangi host (one-time per device):
+   ssh-copy-id pi@<2nd-cardputer-ip>
+   ```
+3. **Talk once from the 2nd device**: the host bridge automatically updates `~/.config/xangi-cpz-devices.json` (all devices) and `~/.config/xangi-cpz-sensor.env` (most recently active device).
+4. **Query specific or all devices**: ask `xangi` *"Read the temperature from `cpz-living`"* or *"Compare temperatures across all CardputerZero units."*
+
 ## Tests
 
 ```bash
